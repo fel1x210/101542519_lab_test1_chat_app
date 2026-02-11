@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Room</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1a2e;
+            color: #eee;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #16213e;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #0f3460;
+        }
+        .sidebar-header {
+            padding: 20px;
+            background: #0f3460;
+            text-align: center;
+        }
+        .sidebar-header h4 {
+            color: #e94560;
+            margin: 0;
+            font-weight: 700;
+        }
+        .sidebar-header small {
+            color: #a0a0b0;
+        }
+
+        /* Room list */
+        .room-section {
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .room-section h6 {
+            color: #a0a0b0;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .room-btn {
+            display: block;
+            width: 100%;
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            background: #1a1a2e;
+            color: #ccc;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .room-btn:hover {
+            background: #0f3460;
+            color: #fff;
+        }
+        .room-btn.active {
+            background: #e94560;
+            color: #fff;
+            border-color: #e94560;
+        }
+
+        /* Online users */
+        .users-section {
+            padding: 15px;
+            border-top: 1px solid #0f3460;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .users-section h6 {
+            color: #a0a0b0;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        .user-item {
+            padding: 5px 10px;
+            color: #ccc;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .user-item:hover {
+            background: #0f3460;
+            color: #fff;
+        }
+        .user-item .online-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            padding: 15px;
+            border-top: 1px solid #0f3460;
+            display: flex;
+            gap: 10px;
+        }
+        .btn-leave, .btn-logout {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-leave {
+            background: #ff9800;
+            color: #fff;
+        }
+        .btn-logout {
+            background: #e94560;
+            color: #fff;
+        }
+
+        /* Chat area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Chat header */
+        .chat-header {
+            padding: 15px 25px;
+            background: #16213e;
+            border-bottom: 1px solid #0f3460;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-header h5 {
+            margin: 0;
+            color: #e94560;
+        }
+
+        /* Welcome screen */
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #555;
+        }
+        .welcome-screen i {
+            font-size: 60px;
+            margin-bottom: 15px;
+            color: #0f3460;
+        }
+
+        /* Messages */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 25px;
+            display: none;
+        }
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        .message.sent {
+            align-items: flex-end;
+        }
+        .message.received {
+            align-items: flex-start;
+        }
+        .message.system {
+            align-items: center;
+        }
+        .message .bubble {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .message.sent .bubble {
+            background: #e94560;
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .message.received .bubble {
+            background: #0f3460;
+            color: #eee;
+            border-bottom-left-radius: 4px;
+        }
+        .message.system .bubble {
+            background: transparent;
+            color: #666;
+            font-style: italic;
+            font-size: 13px;
+        }
+        .message.private .bubble {
+            border: 2px solid #ff9800;
+        }
+        .message .meta {
+            font-size: 11px;
+            color: #777;
+            margin-top: 3px;
+            padding: 0 5px;
+        }
+
+        /* Typing indicator */
+        #typingIndicator {
+            padding: 5px 25px;
+            font-size: 13px;
+            color: #4caf50;
+            font-style: italic;
+            min-height: 25px;
+        }
+
+        /* Input area */
+        .input-area {
+            padding: 15px 25px;
+            background: #16213e;
+            border-top: 1px solid #0f3460;
+            display: none;
+        }
+        .input-area form {
+            display: flex;
+            gap: 10px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 25px;
+            border: 1px solid #0f3460;
+            background: #1a1a2e;
+            color: #eee;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-area input:focus {
+            border-color: #e94560;
+        }
+        .input-area button {
+            padding: 12px 25px;
+            border-radius: 25px;
+            border: none;
+            background: #e94560;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .input-area button:hover {
+            background: #c73a52;
+        }
+
+        /* Private message target */
+        .pm-bar {
+            padding: 8px 25px;
+            background: #2a1a3e;
+            color: #ff9800;
+            font-size: 13px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pm-bar .btn-close-pm {
+            background: none;
+            border: none;
+            color: #ff9800;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h4>💬 Chat App</h4>
+                <small>Welcome, <span id="displayName"></span></small>
+            </div>
+
+            <div class="room-section">
+                <h6>📂 Rooms</h6>
+                <button class="room-btn" data-room="devops">🔧 DevOps</button>
+                <button class="room-btn" data-room="cloud computing">☁️ Cloud Computing</button>
+                <button class="room-btn" data-room="covid19">🦠 COVID-19</button>
+                <button class="room-btn" data-room="sports">⚽ Sports</button>
+                <button class="room-btn" data-room="nodeJS">🟢 NodeJS</button>
+            </div>
+
+            <div class="users-section">
+                <h6>👥 Online Users</h6>
+                <div id="usersList"></div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="btn-leave" id="btnLeave" disabled>Leave Room</button>
+                <button class="btn-logout" id="btnLogout">Logout</button>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <h5 id="roomTitle">Select a room to start chatting</h5>
+            </div>
+
+            <div class="welcome-screen" id="welcomeScreen">
+                <i class="bi bi-chat-dots"></i>
+                <h4>Welcome to the Chat App!</h4>
+                <p>Select a room from the sidebar to start chatting</p>
+            </div>
+
+            <div class="messages-container" id="messagesContainer"></div>
+
+            <div id="typingIndicator"></div>
+
+            <div class="pm-bar" id="pmBar">
+                <span>🔒 Private message to: <strong id="pmTarget"></strong></span>
+                <button class="btn-close-pm" id="btnClosePM">✕ Cancel</button>
+            </div>
+
+            <div class="input-area" id="inputArea">
+                <form id="messageForm">
+                    <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off">
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Check login
+        const username = localStorage.getItem('username');
+        if (!username) {
+            window.location.href = '/login.html';
+        }
+
+        $('#displayName').text(username);
+
+        const socket = io();
+        let currentRoom = null;
+        let privateTarget = null;
+        let typingTimeout = null;
+
+        // Room Management
+        $('.room-btn').on('click', function () {
+            const room = $(this).data('room');
+            if (currentRoom === room) return;
+
+            // Leave current room first
+            if (currentRoom) {
+                socket.emit('leaveRoom');
+            }
+
+            currentRoom = room;
+
+            // UI updates
+            $('.room-btn').removeClass('active');
+            $(this).addClass('active');
+            $('#roomTitle').text(`Room: ${room}`);
+            $('#welcomeScreen').hide();
+            $('#messagesContainer').show().empty();
+            $('#inputArea').show();
+            $('#btnLeave').prop('disabled', false);
+            cancelPrivateMessage();
+
+            // Join the room
+            socket.emit('joinRoom', { username, room });
+        });
+
+        // Leave Room
+        $('#btnLeave').on('click', function () {
+            if (currentRoom) {
+                socket.emit('leaveRoom');
+                currentRoom = null;
+                $('.room-btn').removeClass('active');
+                $('#roomTitle').text('Select a room to start chatting');
+                $('#welcomeScreen').show();
+                $('#messagesContainer').hide().empty();
+                $('#inputArea').hide();
+                $('#btnLeave').prop('disabled', true);
+                $('#usersList').empty();
+                cancelPrivateMessage();
+            }
+        });
+
+        // Logout
+        $('#btnLogout').on('click', function () {
+            if (currentRoom) {
+                socket.emit('leaveRoom');
+            }
+            localStorage.removeItem('username');
+            localStorage.removeItem('firstname');
+            localStorage.removeItem('lastname');
+            window.location.href = '/login.html';
+        });
+
+        // Send message
+        $('#messageForm').on('submit', function (e) {
+            e.preventDefault();
+            const msg = $('#messageInput').val().trim();
+            if (!msg || !currentRoom) return;
+
+            if (privateTarget) {
+                // Private message
+                socket.emit('privateMessage', {
+                    from_user: username,
+                    to_user: privateTarget,
+                    message: msg
+                });
+            } else {
+                // Group message
+                socket.emit('chatMessage', {
+                    from_user: username,
+                    room: currentRoom,
+                    message: msg
+                });
+            }
+
+            $('#messageInput').val('');
+            socket.emit('stopTyping', { room: currentRoom });
+        });
+
+        // Receive group message
+        socket.on('message', function (data) {
+            appendMessage(data, false);
+        });
+
+        // Receive room history
+        socket.on('roomHistory', function (messages) {
+            messages.forEach(msg => appendMessage(msg, false));
+            scrollToBottom();
+        });
+
+        // Receive private message
+        socket.on('privateMessage', function (data) {
+            appendMessage(data, true);
+        });
+
+        // Append message to chat
+        function appendMessage(data, isPrivate) {
+            const container = $('#messagesContainer');
+            let msgClass = 'received';
+
+            if (data.from_user === 'System') {
+                msgClass = 'system';
+            } else if (data.from_user === username) {
+                msgClass = 'sent';
+            }
+
+            let privateLabel = '';
+            if (isPrivate) {
+                msgClass += ' private';
+                if (data.from_user === username) {
+                    privateLabel = `<span style="color:#ff9800; font-size:11px;">🔒 Private to ${data.to_user}</span><br>`;
+                } else {
+                    privateLabel = `<span style="color:#ff9800; font-size:11px;">🔒 Private from ${data.from_user}</span><br>`;
+                }
+            }
+
+            const html = `
+                <div class="message ${msgClass}">
+                    <div class="bubble">
+                        ${privateLabel}
+                        ${data.from_user !== 'System' && data.from_user !== username ? `<strong>${data.from_user}</strong><br>` : ''}
+                        ${escapeHtml(data.message)}
+                    </div>
+                    <div class="meta">${data.date_sent || ''}</div>
+                </div>
+            `;
+            container.append(html);
+            scrollToBottom();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(text));
+            return div.innerHTML;
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Typing Indicator
+        $('#messageInput').on('input', function () {
+            if (!currentRoom) return;
+            socket.emit('typing', { username, room: currentRoom });
+
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                socket.emit('stopTyping', { room: currentRoom });
+            }, 1500);
+        });
+
+        socket.on('typing', function (data) {
+            $('#typingIndicator').text(`${data.username} is typing...`);
+        });
+
+        socket.on('stopTyping', function () {
+            $('#typingIndicator').text('');
+        });
+
+        // Online Users
+        socket.on('roomUsers', function (users) {
+            const list = $('#usersList');
+            list.empty();
+            users.forEach(user => {
+                const item = $(`<div class="user-item" data-user="${user}"><span class="online-dot"></span>${user}</div>`);
+                if (user !== username) {
+                    item.on('click', function () {
+                        startPrivateMessage(user);
+                    });
+                    item.css('cursor', 'pointer');
+                }
+                list.append(item);
+            });
+        });
+
+        // Private Message
+        function startPrivateMessage(targetUser) {
+            privateTarget = targetUser;
+            $('#pmTarget').text(targetUser);
+            $('#pmBar').css('display', 'flex');
+            $('#messageInput').attr('placeholder', `Private message to ${targetUser}...`).focus();
+        }
+
+        function cancelPrivateMessage() {
+            privateTarget = null;
+            $('#pmBar').hide();
+            $('#messageInput').attr('placeholder', 'Type a message...');
+        }
+
+        $('#btnClosePM').on('click', cancelPrivateMessage);
+    </script>
+</body>
+</html>
