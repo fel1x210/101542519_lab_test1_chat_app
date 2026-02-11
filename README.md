@@ -7,7 +7,7 @@
 ## 📸 Application Screenshots
 
 ### 1. Signup Page
-![Signup Page](screenshots/signup.png)
+![Signup Page](Screenshots/signup.png)
 **Description:** The user registration page where new users can create an account. Features include:
 - Username, first name, last name, and password fields
 - Password confirmation validation
@@ -15,7 +15,7 @@
 - Real-time error messages for validation failures
 
 ### 2. Login Page
-![Login Page](screenshots/login.png)
+![Login Page](Screenshots/login.png)
 **Description:** The authentication page for existing users. Includes:
 - Username and password input fields
 - Session management using localStorage
@@ -23,7 +23,7 @@
 - Error handling for invalid credentials
 
 ### 3. Chat Interface - Room Selection
-![Chat Interface](screenshots/chat-interface.png)
+![Chat Interface](Screenshots/chat-interface.png)
 **Description:** The main chat application interface showing room selection. Features:
 - Sidebar with predefined chat rooms (DevOps, Cloud Computing, COVID-19, Sports, NodeJS)
 - Online users list for the current room
@@ -32,7 +32,7 @@
 - Logout option
 
 ### 4. Active Room Chat
-![Room Chat](screenshots/room-chat.png)
+![Room Chat](Screenshots/room-chat.png)
 **Description:** An active chat room showing real-time messaging. Demonstrates:
 - Message history loaded from MongoDB
 - Real-time message delivery using Socket.io
@@ -41,7 +41,7 @@
 - User identification for each message
 
 ### 5. Private Messaging
-![Private Message](screenshots/private-message.png)
+![Private Message](Screenshots/private-message.png)
 **Description:** Private messaging interface between two users. Shows:
 - Private message indicator (🔒 Private)
 - Direct messaging between specific users
